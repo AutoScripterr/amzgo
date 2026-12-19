@@ -85,20 +85,10 @@
   }
 
   function renderRedirect(mk){
-    var p = C.products[pid];
     var link = buildLink(mk);
-    var host = link.split("/")[2];
-    var others = marketKeys().filter(function(k){ return k !== mk && canServe(k); });
-    app.innerHTML =
-      '<div class="card"><span class="pill">Abriendo Amazon</span>' +
-      '<p class="big" style="margin-top:12px">' + esc(p.name) + '</p>' +
-      '<div class="meta">Te llevamos a <b>' + esc(host) + '</b></div>' +
-      '<a class="btn" id="go" href="' + esc(link) + '"><span class="spin"></span>Ver oferta en Amazon</a>' +
-      (others.length > 1 ? '<div class="mkt">' + others.map(function(k){
-        return '<a href="' + esc(buildLink(k)) + '">' + esc(k) + '</a>'; }).join("") + '</div>' : '') +
-      '</div>' +
-      '<p class="foot">Si la redirección no arranca, pulsa el botón. El precio y la disponibilidad cambian a diario: los ves ya en Amazon.</p>';
-    setTimeout(function(){ location.href = link; }, 600);
+    // redirige al instante a Amazon (sin página intermedia)
+    app.innerHTML = '<p class="foot" style="margin-top:40vh;text-align:center">Redirigiendo a Amazon… <a id="go" href="' + esc(link) + '">abrir ahora</a></p>';
+    location.replace(link);
   }
 
   function renderList(){
