@@ -73,7 +73,8 @@
     var params = [];
     if (r.tag) params.push("tag=" + encodeURIComponent(r.tag));
     if (sub) params.push("ascsubtag=" + encodeURIComponent(sub));
-    return "https://www." + r.host + path + (params.length ? "?" + params.join("&") : "");
+    var sep = path.indexOf("?") >= 0 ? "&" : "?";
+    return "https://www." + r.host + path + (params.length ? sep + params.join("&") : "");
   }
 
   function localMarket(){
