@@ -43,52 +43,66 @@
   var sub = qs.get("s") || C.subtag_default || "";
   var app = document.getElementById("app");
 
-  function marketKeys(){ return Object.keys(C.markets); }
-  function tagged(m){ return C.markets[m] && C.markets[m].tag; }
-
-  function localMarket(){
-    // 1) idioma del navegador  2) geo IP (si responde)  -> si no hay tag, default
-    var lang = (navigator.language || "es-ES").split("-")[1];
-    if (lang && C.markets[lang] && tagged(lang)) return lang;
-    var mapLang = { "ES":"ES","MX":"MX","AR":"ES","CO":"ES","CL":"ES","PE":"ES","US":"US","CA":"CA" };
-    if (lang && mapLang[lang] && tagged(mapLang[lang])) return mapLang[lang];
-    return null;
-  }
-
-  function buildLink(pid, mk){
-    var p = C.products[pid], m = C.markets[mk];
-    var asin = p.asins && p.asins[mk];
-    var path = asin ? ("/dp/" + asin) : ("/s?k=" + encodeURIComponent(p.query));
-    var params = [];
-    if (m.tag) params.push("tag=" + encodeURIComponent(m.tag));
-    if (sub) params.push("ascsubtag=" + encodeURIComponent(sub));
-    var sep = path.indexOf("?") >= 0 ? "&" : "?";
-    return "https://www." + m.domain + path + (params.length ? sep + params.join("&") : "");
-  }
+  var CC = { GB:"UK", AT:"DE", CH:"DE", PT:"ES", AR:"ES", CO:"ES", CL:"ES", PE:"ES", IE:"UK" };
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function hasTag(mk){ return !!(C.markets[mk] && C.markets[mk].tag); }
+  function canServe(mk){ return hasTag(mk) || !!C.onelink_tag; }
+  function marketKeys(){ return Object.keys(C.markets); }
+
+  function norm(cc){ return CC[cc] || cc; }
+
+  // Resuelve a qué tienda y con qué tag se manda a un mercado:
+  //  1) tag propio del mercado  -> su dominio
+  //  2) OneLink (tag US)        -> amazon.com y Amazon redirige al país
+  //  3) por defecto             -> mercado por defecto (ES)
+  function resolve(mk){
+    var p = C.products[pid], m = C.markets[mk] || {};
+    if (hasTag(mk)) return { host: C.markets[mk].domain, tag: C.markets[mk].tag, asin: p.asins && p.asins[mk] };
+    if (C.onelink_tag) {
+      var us = C.markets.US;
+      return { host: us.domain, tag: C.onelink_tag, asin: p.asins && (p.asins.US || p.asins.ES) };
+    }
+    var d = C.markets[C.default_market];
+    return { host: d.domain, tag: d.tag, asin: p.asins && p.asins[C.default_market] };
+  }
+
+  function buildLink(mk){
+    var p = C.products[pid], r = resolve(mk);
+    var path = r.asin ? ("/dp/" + r.asin) : ("/s?k=" + encodeURIComponent(p.query));
+    var params = [];
+    if (r.tag) params.push("tag=" + encodeURIComponent(r.tag));
+    if (sub) params.push("ascsubtag=" + encodeURIComponent(sub));
+    return "https://www." + r.host + path + (params.length ? "?" + params.join("&") : "");
+  }
+
+  function localMarket(){
+    var parts = (navigator.language || "es-ES").split("-");
+    var region = (parts[1] || "").toUpperCase();
+    var k = norm(region);
+    return (k && canServe(k)) ? k : null;
+  }
 
   function renderRedirect(mk){
     var p = C.products[pid];
-    var link = buildLink(pid, mk);
-    var others = marketKeys().filter(function(k){ return k !== mk && tagged(k); });
+    var link = buildLink(mk);
+    var host = link.split("/")[2];
+    var others = marketKeys().filter(function(k){ return k !== mk && canServe(k); });
     app.innerHTML =
       '<div class="card"><span class="pill">Abriendo Amazon</span>' +
       '<p class="big" style="margin-top:12px">' + esc(p.name) + '</p>' +
-      '<div class="meta">Te llevamos a <b>www.' + esc(C.markets[mk].domain) + '</b></div>' +
+      '<div class="meta">Te llevamos a <b>' + esc(host) + '</b></div>' +
       '<a class="btn" id="go" href="' + esc(link) + '"><span class="spin"></span>Ver oferta en Amazon</a>' +
-      (others.length ? '<div class="mkt">' + others.map(function(k){
-        return '<a href="' + esc(buildLink(pid, k)) + '">' + esc(k) + '</a>'; }).join("") + '</div>' : '') +
+      (others.length > 1 ? '<div class="mkt">' + others.map(function(k){
+        return '<a href="' + esc(buildLink(k)) + '">' + esc(k) + '</a>'; }).join("") + '</div>' : '') +
       '</div>' +
-      '<p class="foot">Si la redirección no arranca, pulsa el botón. Precio y disponibilidad cambian a diario: los ves ya en Amazon.</p>';
-    // pequeño retardo para que el usuario vea la tarjeta
+      '<p class="foot">Si la redirección no arranca, pulsa el botón. El precio y la disponibilidad cambian a diario: los ves ya en Amazon.</p>';
     setTimeout(function(){ location.href = link; }, 600);
   }
 
   function renderList(){
     var html = '<h1>Mejor depiladora IPL · Top 5</h1><div class="sub">Comparativa 2026 · enlaces directos a Amazon</div>';
-    var keys = Object.keys(C.products);
-    keys.forEach(function(k){
+    Object.keys(C.products).forEach(function(k){
       var p = C.products[k];
       html += '<div class="card"><div class="row"><div class="rank">' + esc(k) + '</div><div>' +
               '<div class="name">' + esc(p.name) + '</div>' +
@@ -110,14 +124,17 @@
   }
 
   if (C.products[pid]) {
-    // geo-IP (con timeout corto); si falla, idioma/defecto
     var done = false;
     function go(mk){ if (done) return; done = true; renderRedirect(mk); }
     var fallback = localMarket() || C.default_market;
     var t = setTimeout(function(){ go(fallback); }, 1200);
     fetch("https://ipwho.is/?fields=country_code", {cache:"no-store"})
       .then(function(r){ return r.json(); })
-      .then(function(j){ clearTimeout(t); var cc = j && j.country_code; go((cc && tagged(cc)) ? cc : fallback); })
+      .then(function(j){
+        clearTimeout(t);
+        var k = j && j.country_code ? norm(j.country_code) : null;
+        go((k && canServe(k)) ? k : fallback);
+      })
       .catch(function(){ clearTimeout(t); go(fallback); });
   } else {
     renderList();

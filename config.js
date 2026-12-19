@@ -20,6 +20,12 @@ window.AMZGO = {
   },
   default_market: "ES",
 
+  // Opcional — OneLink: si tienes cuenta de Amazon.com (US) y activas OneLink,
+  // pega aquí tu tag US (ej. "tunombre-20"). Los mercados SIN tag local usarán
+  // amazon.com con ese tag y Amazon redirige al país (US, CA, UK, ES, DE, FR, IT
+  // con un solo store ID; JP/SG/NL/SA/PL/SE/AU se enlazan aparte en tu cuenta).
+  onelink_tag: "",
+
   // Productos del vídeo "Mejor depiladora IPL 2026: top 5"
   products: {
     "1": { name: "Philips Lumea Serie 9900", query: "Philips Lumea Serie 9900 depiladora IPL", asins: { ES: "B0D45QGV1H" } },
