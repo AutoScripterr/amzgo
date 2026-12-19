@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 5 depiladoras IPL · enlaces</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{ --bg:#0d0b12; --card:#17131f; --line:#2a2338; --txt:#f5f2ff; --mut:#a79fc0; --acc:#ffd166; --rose:#ff5c8a; }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#2a1f3a,transparent),var(--bg);color:var(--txt);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+  main{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+  h1{font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:14px;margin-bottom:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+  .row{display:flex;align-items:center;gap:12px}
+  .rank{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;
+        background:#241b33;color:var(--acc);flex:0 0 auto}
+  .name{font-weight:700;font-size:16px;line-height:1.25}
+  .meta{color:var(--mut);font-size:13px;margin-top:2px}
+  a.btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:16px;
+        background:var(--acc);color:#1a1206;border-radius:14px;padding:15px 16px;margin-top:14px}
+  a.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}
+  .big{font-size:22px;font-weight:800;margin:0 0 4px}
+  .pill{display:inline-block;font-size:12px;color:#1a1206;background:var(--rose);border-radius:999px;padding:3px 9px;font-weight:800}
+  .foot{color:var(--mut);font-size:12px;line-height:1.5;margin-top:22px}
+  .mkt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .mkt a{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;text-decoration:none}
+  .spin{width:16px;height:16px;border:2px solid #ffffff33;border-top-color:#fff;border-radius:50%;
+        display:inline-block;vertical-align:-3px;margin-right:8px;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.AMZGO;
+  var qs = new URLSearchParams(location.search);
+  var pid = qs.get("p") || "0";
+  var sub = qs.get("s") || C.subtag_default || "";
+  var app = document.getElementById("app");
+
+  function marketKeys(){ return Object.keys(C.markets); }
+  function tagged(m){ return C.markets[m] && C.markets[m].tag; }
+
+  function localMarket(){
+    // 1) idioma del navegador  2) geo IP (si responde)  -> si no hay tag, default
+    var lang = (navigator.language || "es-ES").split("-")[1];
+    if (lang && C.markets[lang] && tagged(lang)) return lang;
+    var mapLang = { "ES":"ES","MX":"MX","AR":"ES","CO":"ES","CL":"ES","PE":"ES","US":"US","CA":"CA" };
+    if (lang && mapLang[lang] && tagged(mapLang[lang])) return mapLang[lang];
+    return null;
+  }
+
+  function buildLink(pid, mk){
+    var p = C.products[pid], m = C.markets[mk];
+    var asin = p.asins && p.asins[mk];
+    var path = asin ? ("/dp/" + asin) : ("/s?k=" + encodeURIComponent(p.query));
+    var params = [];
+    if (m.tag) params.push("tag=" + encodeURIComponent(m.tag));
+    if (sub) params.push("ascsubtag=" + encodeURIComponent(sub));
+    var sep = path.indexOf("?") >= 0 ? "&" : "?";
+    return "https://www." + m.domain + path + (params.length ? sep + params.join("&") : "");
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+  function renderRedirect(mk){
+    var p = C.products[pid];
+    var link = buildLink(pid, mk);
+    var others = marketKeys().filter(function(k){ return k !== mk && tagged(k); });
+    app.innerHTML =
+      '<div class="card"><span class="pill">Abriendo Amazon</span>' +
+      '<p class="big" style="margin-top:12px">' + esc(p.name) + '</p>' +
+      '<div class="meta">Te llevamos a <b>www.' + esc(C.markets[mk].domain) + '</b></div>' +
+      '<a class="btn" id="go" href="' + esc(link) + '"><span class="spin"></span>Ver oferta en Amazon</a>' +
+      (others.length ? '<div class="mkt">' + others.map(function(k){
+        return '<a href="' + esc(buildLink(pid, k)) + '">' + esc(k) + '</a>'; }).join("") + '</div>' : '') +
+      '</div>' +
+      '<p class="foot">Si la redirección no arranca, pulsa el botón. Precio y disponibilidad cambian a diario: los ves ya en Amazon.</p>';
+    // pequeño retardo para que el usuario vea la tarjeta
+    setTimeout(function(){ location.href = link; }, 600);
+  }
+
+  function renderList(){
+    var html = '<h1>Mejor depiladora IPL · Top 5</h1><div class="sub">Comparativa 2026 · enlaces directos a Amazon</div>';
+    var keys = Object.keys(C.products);
+    keys.forEach(function(k){
+      var p = C.products[k];
+      html += '<div class="card"><div class="row"><div class="rank">' + esc(k) + '</div><div>' +
+              '<div class="name">' + esc(p.name) + '</div>' +
+              '<div class="meta">Ver precio actual en Amazon</div></div></div>' +
+              '<a class="btn" data-p="' + esc(k) + '" href="#">Ver oferta</a></div>';
+    });
+    html += '<p class="foot">Como Afiliado de Amazon, gano por las compras adheridas que cumplan los requisitos aplicables. ' +
+            'Los precios y la disponibilidad pueden cambiar.</p>';
+    app.innerHTML = html;
+    app.querySelectorAll("[data-p]").forEach(function(a){
+      a.addEventListener("click", function(ev){ ev.preventDefault(); goProduct(a.getAttribute("data-p")); });
+    });
+  }
+
+  function goProduct(k){
+    var mk = localMarket() || C.default_market;
+    history.replaceState(null, "", "?p=" + k + (sub ? "&s=" + encodeURIComponent(sub) : ""));
+    renderRedirect(mk);
+  }
+
+  if (C.products[pid]) {
+    // geo-IP (con timeout corto); si falla, idioma/defecto
+    var done = false;
+    function go(mk){ if (done) return; done = true; renderRedirect(mk); }
+    var fallback = localMarket() || C.default_market;
+    var t = setTimeout(function(){ go(fallback); }, 1200);
+    fetch("https://ipwho.is/?fields=country_code", {cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ clearTimeout(t); var cc = j && j.country_code; go((cc && tagged(cc)) ? cc : fallback); })
+      .catch(function(){ clearTimeout(t); go(fallback); });
+  } else {
+    renderList();
+  }
+})();
+</script>
+</body>
+</html>
