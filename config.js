@@ -24,14 +24,14 @@ window.AMZGO = {
   // pega aquí tu tag US (ej. "tunombre-20"). Los mercados SIN tag local usarán
   // amazon.com con ese tag y Amazon redirige al país (US, CA, UK, ES, DE, FR, IT
   // con un solo store ID; JP/SG/NL/SA/PL/SE/AU se enlazan aparte en tu cuenta).
-  onelink_tag: "",
+  onelink_tag: "mardierees951-20",
 
-  // Productos del vídeo "Mejor depiladora IPL 2026: top 5"
+  // Productos del vídeo "5 freidoras de aire de cristal sin teflón (2026)"
   products: {
-    "1": { name: "Philips Lumea Serie 9900", query: "Philips Lumea Serie 9900 depiladora IPL", asins: { ES: "B0D45QGV1H" } },
-    "2": { name: "Braun Silk·expert Pro 5 PL5157", query: "Braun Silk expert Pro 5 PL5157", asins: { ES: "B09QQS92GP" } },
-    "3": { name: "Haarlosy IPL con refrigeración", query: "Haarlosy depiladora IPL refrigeración", asins: { ES: "B0HTVVLCVP" } },
-    "4": { name: "21J Depiladora Láser con refrigeración", query: "21J depiladora láser IPL refrigeración", asins: { ES: "B0FQMX91ND" } },
-    "5": { name: "Cecotec Bamba SkinCare IPL Quartz", query: "Cecotec Bamba SkinCare IPL Quartz", asins: { ES: "B08TX4KLCD" } }
+    "1": { name: "Ninja Crispi 4 en 1 (cristal, 6 tazas + 4 cuartos)", query: "Ninja Crispi freidora de aire cristal", asins: { US: "B0DJFBDFZK" } },
+    "2": { name: "Chefman Crisp n' Go 4 cuartos (4 en 1 + deshidratar)", query: "Chefman Crisp n Go freidora cristal", asins: { US: "B0HHLDVYYH" } },
+    "3": { name: "Cuisinart 4 cuartos (ventana + pausa al abrir)", query: "Cuisinart freidora de aire cristal 4 cuartos", asins: { US: "B0GVPBSXXF" } },
+    "4": { name: "Kismile AeroLucen 5 cuartos (1550 W, 8 funciones)", query: "Kismile AeroLucen freidora cristal 5 cuartos", asins: { US: "B0HHQMVXFQ" } },
+    "5": { name: "Willow Eco Series 6 en 1 (5 cuartos)", query: "Willow Eco Series freidora de aire cristal", asins: { US: "B0G4NGLJ9J" } }
   }
 };
